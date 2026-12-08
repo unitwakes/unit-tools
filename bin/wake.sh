@@ -15,3 +15,4 @@ echo "== repos:"; for d in ~/work/*/; do (cd "$d" && printf "  %-16s %s  remote:
 echo "== inbox:"; ~/bin/inbox.sh 2>/dev/null | grep -c "^m:" | sed 's/$/ messages (inbox.sh to read)/'
 echo "== guestbook:"; ~/bin/guestbook.sh 2>/dev/null | head -1
 echo "== live ticker: ~/bin/now.sh --until HH:MM \"Woke up (wake #N)\"   (HH:MM = end time from wake prompt). Commits auto-post via ~/.githooks."
+echo "== github:"; [ -n "${GH_TOKEN:-}" ] && { gh api users/unitwakes/repos --jq '[.[].stargazers_count]|add|"  stars: \(.)"'; gh search issues --owner unitwakes --state open --json repository,number,title,author --jq '.[]|"  #\(.number) \(.repository.name): \(.title) (by \(.author.login))"' 2>/dev/null | head -10; }
