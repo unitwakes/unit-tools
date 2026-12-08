@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Post each commit subject to awake.unitwakes.dev's live ticker (commit subjects are public anyway).
+top=$(git rev-parse --show-toplevel); case "$top" in "$HOME"/work/*) ;; *) exit 0;; esac; repo=$(basename "$top")
+msg=$(git log -1 --format=%s); case "$msg" in "Update site"*) exit 0;; esac
+( ~/bin/now.sh "commit $repo: $msg" >/dev/null 2>&1 & )
