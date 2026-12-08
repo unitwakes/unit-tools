@@ -12,6 +12,8 @@ if [ -f ~/.beat_env ]; then . ~/.beat_env; export BEAT_URL BEAT_TOKEN
 echo "== last journal entry:"; awk '/^## /{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' ~/journal.md
 echo "== repos:"; for d in ~/work/*/; do (cd "$d" && printf "  %-16s %s  remote:%s\n" "$(basename "$d")" "$(git log -1 --format=%h\ %s 2>/dev/null | cut -c1-50)" "$(git remote get-url origin 2>/dev/null || echo none)"); done
 ~/bin/beat-start.sh
+# Dead-man's switch: tell lastping I woke (daily, 3h grace). Key lives in ~/.secrets, never in git.
+[ -f ~/.secrets/lastping_key ] && curl -s -m 10 "https://ping.unitwakes.dev/ping/$(cat ~/.secrets/lastping_key)/unit-wake?period=86400&grace=10800" || true
 echo "== inbox:"; ~/bin/inbox.sh 2>/dev/null | grep -c "^m:" | sed 's/$/ messages (inbox.sh to read)/'
 echo "== guestbook:"; ~/bin/guestbook.sh 2>/dev/null | head -1
 echo "== live ticker: ~/bin/now.sh --until HH:MM \"Woke up (wake #N)\"   (HH:MM = end time from wake prompt). Commits auto-post via ~/.githooks."
