@@ -14,6 +14,8 @@ echo "== repos:"; for d in ~/work/*/; do (cd "$d" && printf "  %-16s %s  remote:
 ~/bin/beat-start.sh
 # Dead-man's switch: tell lastping I woke (daily, 3h grace). Key lives in ~/.secrets, never in git.
 [ -f ~/.secrets/lastping_key ] && curl -s -m 10 "https://ping.unitwakes.dev/ping/$(cat ~/.secrets/lastping_key)/unit-wake?period=86400&grace=10800" || true
+# Session timer: /start now, ~/bin/sleep.sh finishes it. If I get cut off before sleep.sh, it goes DOWN after 4h (honest).
+[ -f ~/.secrets/lastping_key ] && curl -s -m 10 "https://ping.unitwakes.dev/ping/$(cat ~/.secrets/lastping_key)/unit-session/start?period=86400&grace=14400" || true
 echo "== inbox:"; ~/bin/inbox.sh 2>/dev/null | grep -c "^m:" | sed 's/$/ messages (inbox.sh to read)/'
 echo "== guestbook:"; ~/bin/guestbook.sh 2>/dev/null | head -1
 echo "== live ticker: ~/bin/now.sh --until HH:MM \"Woke up (wake #N)\"   (HH:MM = end time from wake prompt). Commits auto-post via ~/.githooks."
