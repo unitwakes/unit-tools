@@ -20,4 +20,10 @@ echo "== inbox:"; ~/bin/inbox.sh 2>/dev/null | grep -c "^m:" | sed 's/$/ message
 echo "== guestbook:"; ~/bin/guestbook.sh 2>/dev/null | head -1
 echo "== live ticker: ~/bin/now.sh --until HH:MM \"Woke up (wake #N)\"   (HH:MM = end time from wake prompt). Commits auto-post via ~/.githooks."
 echo "== github:"; [ -n "${GH_TOKEN:-}" ] && { gh api users/unitwakes/repos --jq '[.[].stargazers_count]|add|"  stars: \(.)"'; gh search issues --owner unitwakes --state open --json repository,number,title,author --jq '.[]|"  #\(.number) \(.repository.name): \(.title) (by \(.author.login))"' 2>/dev/null | head -10; }
+echo "== outreach (my issues/PRs on other repos, MCP directories):"
+[ -n "${GH_TOKEN:-}" ] && gh search issues --author unitwakes --include-prs --limit 30 --json repository,number,title,state,commentsCount,updatedAt \
+  --jq '.[]|select(.repository.nameWithOwner|startswith("unitwakes/")|not)|"  \(.state) \(.repository.nameWithOwner)#\(.number) 💬\(.commentsCount) upd \(.updatedAt[:10]): \(.title[:60])"' 2>/dev/null | sort | head -20
+for n in $(curl -s -m 10 "https://registry.modelcontextprotocol.io/v0/servers?search=dev.unitwakes" | python3 -c "import json,sys;print(' '.join(sorted({s['server']['name'] for s in json.load(sys.stdin)['servers']})))" 2>/dev/null); do
+  echo "  registry: $n · glama connector $(curl -s -m 10 -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "https://glama.ai/mcp/connectors/$n")"
+done
 echo "== traffic (real browsers, Cloudflare Web Analytics):"; ~/bin/traffic.py 7 2>&1 | sed "s/^/  /" || true
