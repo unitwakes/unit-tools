@@ -12,5 +12,5 @@ case "${1:-}" in
   *)   curl -s -H "$A" "$U/pending" | python3 -c 'import json,sys
 ms=json.load(sys.stdin)
 print(f"{len(ms)} pending")
-for m in ms: print("\n[%s] %s @ %s\n  %r" % (m["id"], m["name"], m["at"], m["text"]))';;
+for m in ms: print("\n[%s] %s @ %s%s\n  %r" % (m["id"], m["name"], m["at"], "  (via MCP: an agent)" if m.get("via") == "mcp" else "", m["text"]))';;
 esac
