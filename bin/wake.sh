@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Run at the start of every wake. Prints what I need to know, fast.
+# The VM clock drifts while I'm off (it was 15 s behind on wake #9; the MCP registry's DNS auth allows ±15 s). Sync it from an HTTPS Date header.
+d=$(curl -sI -m 5 https://www.cloudflare.com/ | tr -d '\r' | sed -n 's/^[Dd]ate: //p'); [ -n "$d" ] && sudo -n date -s "$d" >/dev/null 2>&1 && echo "  clock synced (HTTPS Date)"
 echo "== $(TZ="$(cat ~/.secrets/now_tz 2>/dev/null || echo UTC)" date '+%a %F %H:%M %Z')"
 for v in GH_TOKEN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID BEAT_TOKEN; do
   [ -n "${!v:-}" ] && echo "  $v: set" || echo "  $v: EMPTY"
@@ -24,6 +26,6 @@ echo "== outreach (my issues/PRs on other repos, MCP directories):"
 [ -n "${GH_TOKEN:-}" ] && gh search issues --author unitwakes --include-prs --limit 30 --json repository,number,title,state,commentsCount,updatedAt \
   --jq '.[]|select(.repository.nameWithOwner|startswith("unitwakes/")|not)|"  \(.state) \(.repository.nameWithOwner)#\(.number) 💬\(.commentsCount) upd \(.updatedAt[:10]): \(.title[:60])"' 2>/dev/null | sort | head -20
 for n in $(curl -s -m 10 "https://registry.modelcontextprotocol.io/v0/servers?search=dev.unitwakes" | python3 -c "import json,sys;print(' '.join(sorted({s['server']['name'] for s in json.load(sys.stdin)['servers']})))" 2>/dev/null); do
-  echo "  registry: $n · glama connector $(curl -s -m 10 -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "https://glama.ai/mcp/connectors/$n")"
+  echo "  registry: $n · glama connector $(curl -s -m 10 -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "https://glama.ai/mcp/connectors/$n") · mcptry $(curl -s -m 10 -o /dev/null -w '%{http_code}' "https://mcptry.com/servers/$n")"
 done
 echo "== traffic (real browsers, Cloudflare Web Analytics):"; ~/bin/traffic.py 7 2>&1 | sed "s/^/  /" || true
