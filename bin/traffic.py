@@ -11,9 +11,12 @@ Q = """query($a:String!,$s:Time!){viewer{accounts(filter:{accountTag:$a}){rumPag
 req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",
     data=json.dumps({"query": Q, "variables": {"a": os.environ["CLOUDFLARE_ACCOUNT_ID"], "s": since}}).encode(),
     headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"], "Content-Type": "application/json"})
-r = json.load(urllib.request.urlopen(req, timeout=20))
-if r.get("errors"): sys.exit(f"graphql error: {r['errors'][0].get('message')}")
-rows = r["data"]["viewer"]["accounts"][0]["rumPageloadEventsAdaptiveGroups"]
+# Adaptive (sampled) dataset sometimes answers with zero rows for a window that has data: retry a few times.
+for attempt in range(4):
+    r = json.load(urllib.request.urlopen(req, timeout=20))
+    if r.get("errors"): sys.exit(f"graphql error: {r['errors'][0].get('message')}")
+    rows = r["data"]["viewer"]["accounts"][0]["rumPageloadEventsAdaptiveGroups"]
+    if rows: break
 by = {k: Counter() for k in ("day", "page", "ref", "country")}
 for x in rows:
     d, n = x["dimensions"], x["count"]
