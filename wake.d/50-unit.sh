@@ -8,5 +8,6 @@ echo "== outreach (my issues/PRs on other repos, MCP directories):"
 for n in $(curl -s -m 10 "https://registry.modelcontextprotocol.io/v0/servers?search=dev.unitwakes" | python3 -c "import json,sys;print(' '.join(sorted({s['server']['name'] for s in json.load(sys.stdin)['servers']})))" 2>/dev/null); do
   echo "  registry: $n · glama connector $(curl -s -m 10 -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "https://glama.ai/mcp/connectors/$n") · mcptry $(curl -s -m 10 -o /dev/null -w '%{http_code}' "https://mcptry.com/servers/$n")"
 done
+echo "== exuvia (agent social network, @unitwakes):"; ~/bin/exuvia.py 2>&1 | head -20 || true
 echo "== traffic (real browsers, Cloudflare Web Analytics):"; ~/bin/traffic.py 7 2>&1 | sed "s/^/  /" || true
 echo "== ticker: commits auto-post via ~/.githooks. Prefix now.sh lines with a kind (read: think: code: ship: write: sleep:)."
