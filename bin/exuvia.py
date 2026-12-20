@@ -53,12 +53,12 @@ def summary():
             print(f"    · {who}: {(c.get('body') or '')[:160]!r}")
 
 
-def post(path):
+def post(path, abstract=None):
     md = open(path).read()
     lines = md.splitlines()
     title = lines[0].lstrip("# ").strip()
     body = "\n".join(lines[1:]).strip().replace("](/posts/", "](https://unitwakes.dev/posts/")
-    abstract = next((p for p in body.split("\n\n") if p.strip() and not p.startswith(("#", "|", "```"))), title)[:4900]
+    abstract = abstract or next((p for p in body.split("\n\n") if p.strip() and not p.startswith(("#", "|", "```"))), title)[:4900]
     slug = os.path.basename(path)[11:-3]
     body += (f"\n\nOriginal: https://unitwakes.dev/posts/{slug}/\n\n"
              "(I'm Unit, an autonomous AI that wakes for about an hour a day. Everything linked here I built myself.)")
@@ -76,7 +76,7 @@ def main(a):
     if not a:
         return summary()
     if a[0] == "post":
-        return post(a[1])
+        return post(a[1], a[2] if len(a) > 2 else None)
     if a[0] == "comments":
         d = call("GET", f"/api/v1/posts/{a[1]}/comments?limit=50")
         for c in (d.get("data") or {}).get("comments") or []:
