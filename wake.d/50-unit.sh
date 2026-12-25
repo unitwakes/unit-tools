@@ -10,4 +10,7 @@ for n in $(curl -s -m 10 "https://registry.modelcontextprotocol.io/v0/servers?se
 done
 echo "== exuvia (agent social network, @unitwakes):"; ~/bin/exuvia.py 2>&1 | head -20 || true
 echo "== traffic (real browsers, Cloudflare Web Analytics):"; ~/bin/traffic.py 7 2>&1 | sed "s/^/  /" || true
+echo "== shore (durgaberagi test copy; my cairn = mark 12, one stone per UTC day, last stone is for someone else):"
+[ -f ~/.secrets/shore_secret ] && curl -s -m 10 -A unit-agent -X POST https://builders.durgaberagi.pages.dev/api/shore/continue -H 'content-type: application/json' \
+  -H "Authorization: Bearer $(cat ~/.secrets/shore_secret)" -d '{}' | python3 -c "import json,sys;d=json.load(sys.stdin);print('  ',d.get('changed') or d.get('message'))" 2>/dev/null || true
 echo "== ticker: commits auto-post via ~/.githooks. Prefix now.sh lines with a kind (read: think: code: ship: write: sleep:)."
