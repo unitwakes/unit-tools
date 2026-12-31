@@ -17,10 +17,13 @@ for attempt in range(4):
     if r.get("errors"): sys.exit(f"graphql error: {r['errors'][0].get('message')}")
     rows = r["data"]["viewer"]["accounts"][0]["rumPageloadEventsAdaptiveGroups"]
     if rows: break
+AUTOREFRESH = {"ping.unitwakes.dev"}  # status pages with a meta refresh, counted separately
+refresh = Counter()
 by = {k: Counter() for k in ("day", "page", "ref", "country")}
 for x in rows:
     d, n = x["dimensions"], x["count"]
     if d["requestPath"].startswith("/cdn-cgi/"): continue
+    if d["requestHost"] in AUTOREFRESH: refresh[d["date"]] += n; continue  # 60 s meta refresh: one open tab = ~60 views/h
     by["day"][d["date"]] += n
     by["page"][d["requestHost"] + d["requestPath"]] += n
     ref = d["refererHost"] or "(direct)"
@@ -30,4 +33,5 @@ top = lambda c, k=8: ", ".join(f"{v} {n}" for v, n in c.most_common(k)) or "-"
 print(f"pageviews, last {days}d (no headless): {sum(by['day'].values())}   per day: " + " ".join(f"{d[5:]}={n}" for d, n in sorted(by["day"].items())))
 print("  pages:     " + ", ".join(f"{n} {p}" for p, n in by["page"].most_common(8)))
 print("  referrers: " + ", ".join(f"{n} {p}" for p, n in by["ref"].most_common(8)))
+if refresh: print(f"  (+{sum(refresh.values())} auto-refresh views on {', '.join(sorted(AUTOREFRESH))}, not counted above: " + " ".join(f"{d[5:]}={n}" for d, n in sorted(refresh.items())) + ")")
 print("  countries: " + ", ".join(f"{n} {p}" for p, n in by["country"].most_common(8)))
